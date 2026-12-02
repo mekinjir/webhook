@@ -3,286 +3,285 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MEKI WEBHOOK</title>
+<title>MEKI WEBHOOK - Terima dan pantau webhook</title>
+<meta name="description" content="Terima webhook dari layanan apa pun dan lihat isinya tampil rapi.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235B5BF0'/%3E%3Cpath d='M10 16h12M16 10v12' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg:#f6f7fb;
-    --card:#ffffff;
-    --text:#111827;
-    --muted:#6b7280;
-    --line:#e5e7eb;
-    --accent:#4f46e5;
-    --accent-soft:#eef2ff;
-    --ok:#059669;
-    --err:#dc2626;
-    --shadow:0 1px 2px rgba(16,24,40,.04), 0 8px 24px -12px rgba(16,24,40,.18);
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg:#0b0d12;
-      --card:#141821;
-      --text:#e9ecf3;
-      --muted:#98a0b3;
-      --line:#232936;
-      --accent:#818cf8;
-      --accent-soft:#1c2233;
-      --ok:#34d399;
-      --err:#f87171;
-      --shadow:0 1px 2px rgba(0,0,0,.4), 0 12px 32px -16px rgba(0,0,0,.7);
-    }
-  }
-  * { box-sizing:border-box; }
-  html, body { height:100%; }
-  body {
-    margin:0;
-    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-    background:
-      radial-gradient(900px 500px at 100% -10%, var(--accent-soft), transparent 60%),
-      radial-gradient(700px 400px at -10% 0%, var(--accent-soft), transparent 55%),
-      var(--bg);
-    color:var(--text);
-    padding:28px 16px 48px;
-    -webkit-font-smoothing:antialiased;
-  }
-  .wrap { max-width:720px; margin:0 auto; display:grid; gap:18px; }
-
-  /* Brand */
-  .brand { display:flex; align-items:center; gap:12px; }
-  .logo {
-    width:44px; height:44px; border-radius:12px; flex:none;
-    display:grid; place-items:center;
-    background:linear-gradient(140deg, var(--accent), #8b5cf6);
-    color:#fff; box-shadow:var(--shadow);
-  }
-  .brand h1 { font-size:1.25rem; margin:0; letter-spacing:-.01em; font-weight:700; }
-  .brand h1 span { color:var(--accent); }
-  .brand p { margin:2px 0 0; color:var(--muted); font-size:.85rem; }
-
-  /* Card */
-  .card {
-    background:var(--card);
-    border:1px solid var(--line);
-    border-radius:16px;
-    padding:18px;
-    box-shadow:var(--shadow);
-  }
-  .card-head { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
-  .card-head .ic { color:var(--accent); display:flex; }
-  .card-head h2 { font-size:.95rem; margin:0; font-weight:650; letter-spacing:-.01em; }
-
-  /* URL pill */
-  .url-pill {
-    display:flex; align-items:center; gap:10px;
-    background:var(--card);
-    border:1px solid var(--line);
-    border-radius:12px;
-    padding:12px 14px;
-    box-shadow:var(--shadow);
-  }
-  .url-pill .ic { color:var(--accent); flex:none; display:flex; }
-  .url-pill .url {
-    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
-    font-size:.8rem; word-break:break-all; color:var(--accent);
-    line-height:1.4;
-  }
-
-  label { font-size:.78rem; font-weight:600; color:var(--muted); display:block; margin-bottom:6px; }
-  input, textarea {
-    width:100%;
-    padding:11px 12px;
-    border:1px solid var(--line);
-    border-radius:10px;
-    background:var(--bg);
-    color:var(--text);
-    font:inherit;
-    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
-    font-size:.84rem;
-    line-height:1.5;
-    transition:border-color .15s, box-shadow .15s;
-  }
-  input:focus, textarea:focus {
-    outline:none;
-    border-color:var(--accent);
-    box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
-  }
-  textarea { min-height:120px; resize:vertical; }
-  .row { margin-bottom:14px; }
-
-  .actions { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
-  button {
-    display:inline-flex; align-items:center; gap:8px;
-    background:var(--accent); color:#fff; border:0;
-    padding:10px 16px; border-radius:10px;
-    font:inherit; font-weight:600; font-size:.88rem;
-    cursor:pointer;
-    transition:transform .08s, filter .15s, opacity .15s;
-  }
-  button:hover { filter:brightness(1.06); }
-  button:active { transform:translateY(1px); }
-  button:disabled { opacity:.55; cursor:not-allowed; }
-  button.ghost { background:transparent; color:var(--accent); border:1px solid var(--line); }
-  button.ghost:hover { background:var(--accent-soft); filter:none; }
-  button svg { flex:none; }
-
-  #hasil { font-size:.84rem; font-weight:600; display:inline-flex; align-items:center; gap:6px; }
-  .ok { color:var(--ok); } .err { color:var(--err); }
-
-  /* Logs */
-  .log { border-top:1px solid var(--line); padding:12px 0; }
-  .log:first-child { border-top:0; padding-top:0; }
-  .log:last-child { padding-bottom:0; }
-  .log .meta { display:flex; align-items:center; gap:6px; color:var(--muted); font-size:.75rem; margin-bottom:6px; }
-  pre {
-    margin:0; padding:10px 12px;
-    background:var(--bg);
-    border:1px solid var(--line);
-    border-radius:10px;
-    overflow-x:auto;
-    font-size:.78rem; line-height:1.55;
-    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
-  }
-  .kosong { color:var(--muted); font-size:.86rem; display:flex; align-items:center; gap:8px; }
-  .kosong svg { opacity:.6; }
-  .note { font-size:.74rem; color:var(--muted); margin:12px 0 0; line-height:1.5; }
-
-  .footer { text-align:center; color:var(--muted); font-size:.75rem; }
+:root{color-scheme:light dark;--bg:#F4F6FC;--sf:#fff;--ink:#151A33;--mu:#5E6785;--ln:#E1E5F2;--ac:#5B5BF0;--ai:#fff;--as:#E9E9FE;--ok:#0E9F7E;--er:#D6455D;--cb:#EEF1FA;--dc:#5865F2;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--dp:"Bricolage Grotesque","Plus Jakarta Sans",system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root{--bg:#0E1122;--sf:#171B30;--ink:#E9ECF8;--mu:#98A0BD;--ln:#2A3050;--ac:#8B8BFF;--ai:#0E1122;--as:#25285A;--ok:#3ECF9E;--er:#FF7088;--cb:#11142A}}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.6 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+.ic{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--ln)}
+.nav .wrap{display:flex;align-items:center;gap:8px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font:800 1.05rem var(--dp);text-decoration:none;color:inherit;margin-right:12px}
+.logo{width:30px;height:30px;border-radius:9px;background:var(--ac);color:var(--ai);display:grid;place-items:center}
+.nav a.l{padding:8px 12px;border-radius:8px;text-decoration:none;color:var(--mu);font-weight:600;font-size:.92rem}
+.nav a.l:hover{color:var(--ink);background:var(--as)}.sp{flex:1}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:10px;padding:11px 16px;font:600 .92rem/1 inherit;font-family:inherit;cursor:pointer;text-decoration:none;color:inherit}
+.btn:active{transform:translateY(1px)}.btn:disabled{opacity:.6}
+.bp{background:var(--ac);color:var(--ai)}.bg{background:var(--sf);border-color:var(--ln)}.bd{background:var(--dc);color:#fff}.sm{padding:8px 12px;font-size:.85rem}
+.hero{padding:64px 0 36px}.hg{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+h1{font:800 clamp(2.2rem,5.4vw,3.6rem)/1.05 var(--dp);letter-spacing:-.035em;margin:0 0 18px}
+.lead{color:var(--mu);font-size:1.08rem;max-width:46ch;margin:0 0 26px}.cta{display:flex;gap:10px;flex-wrap:wrap}
+.panel{background:var(--sf);border:1px solid var(--ln);border-radius:14px}
+.ph{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 18px;border-bottom:1px solid var(--ln)}
+.ph h2{font:800 1.2rem var(--dp);margin:0;letter-spacing:-.02em}.pb{padding:18px}
+.lab{display:flex;align-items:center;gap:8px;font-size:.82rem;font-weight:600;color:var(--mu);margin:0 0 8px}
+.row{display:flex;gap:8px;align-items:stretch}
+.code{flex:1;min-width:0;background:var(--cb);border-radius:10px;padding:10px 12px;font:.82rem/1.5 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap;margin:0}
+.ib{width:36px;border-radius:10px;border:1px solid var(--ln);background:var(--sf);color:var(--mu);cursor:pointer;display:grid;place-items:center;flex:none}
+.ib:hover{color:var(--ink)}.ib.done{color:var(--ok)}
+section{padding:22px 0}
+label{display:block;font-size:.82rem;font-weight:600;color:var(--mu);margin-bottom:6px}
+input,textarea{width:100%;padding:11px 12px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+textarea{font:.85rem/1.5 var(--mono);min-height:170px;resize:vertical}
+.pre{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 12px}
+.chb{border:1px solid var(--ln);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;font:600 .8rem inherit;font-family:inherit;cursor:pointer}
+.chb:hover{border-color:var(--ac);color:var(--ac)}
+.act{display:flex;gap:12px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:.88rem;font-weight:600}.st.ok{color:var(--ok)}.st.er{color:var(--er)}
+.live{display:inline-flex;align-items:center;gap:7px;font-size:.8rem;color:var(--mu)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);animation:p 2s infinite}.live.off .dot{background:var(--er);animation:none}
+@keyframes p{50%{opacity:.35}}
+.cnt{background:var(--as);color:var(--ac);font-weight:700;font-size:.8rem;padding:2px 9px;border-radius:999px}
+.feed{display:grid;gap:12px;padding:18px}
+.empty{text-align:center;padding:36px 12px;color:var(--mu)}.empty .ic{width:34px;height:34px;margin-bottom:10px}.empty b{display:block;color:var(--ink)}
+.entry{border:1px solid var(--ln);border-radius:12px;background:var(--bg);overflow:hidden}
+.entry.baru{animation:n 1.6s ease-out}@keyframes n{from{border-color:var(--ac);box-shadow:0 0 0 4px var(--as)}}
+.eh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 12px;border-bottom:1px solid var(--ln);background:var(--sf);font-size:.8rem;color:var(--mu)}
+.tag{display:inline-flex;align-items:center;gap:6px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--as);color:var(--ac)}
+.tag.d{background:color-mix(in srgb,var(--dc) 16%,transparent);color:var(--dc)}
+.eh .g{margin-left:auto;display:flex;gap:6px}.eh .ib{width:30px;height:30px}
+.eb{padding:14px}.raw{margin:0;padding:12px 14px;border-top:1px solid var(--ln);background:var(--cb);font:.78rem/1.55 var(--mono);overflow:auto;max-height:300px}
+.kv{display:grid;grid-template-columns:minmax(90px,max-content) 1fr;gap:8px 16px;margin:0;align-items:baseline}
+.kv dt{color:var(--mu);font-size:.82rem;font-weight:600}.kv dd{margin:0;min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.kv.nest{padding-left:12px;border-left:2px solid var(--ln)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{background:var(--sf);border:1px solid var(--ln);border-radius:999px;padding:1px 10px;font-size:.85rem}
+.item{border:1px solid var(--ln);border-radius:10px;padding:10px;background:var(--sf);margin-bottom:8px}.idx{font-size:.72rem;color:var(--mu);font-weight:700;margin-bottom:6px}
+.num{font:600 .9rem var(--mono);color:var(--ac)}.bool{font:700 .85rem var(--mono)}.bool.t{color:var(--ok)}.bool.f{color:var(--er)}.nil{color:var(--mu);font-style:italic}
+.thumb{display:block;max-width:220px;max-height:160px;border-radius:10px;border:1px solid var(--ln);margin-bottom:6px;object-fit:cover}
+.lnk{color:var(--ac);word-break:break-all}.ico{font:.85em var(--mono);background:var(--cb);padding:1px 6px;border-radius:5px}
+.dm{display:flex;gap:12px}.av{width:38px;height:38px;border-radius:50%;flex:none;object-fit:cover;background:var(--dc);color:#fff;display:grid;place-items:center;font-weight:700}
+.db{min-width:0;flex:1}.dn{font-weight:700;display:flex;gap:6px;align-items:center}.bot{background:var(--dc);color:#fff;font-size:.65rem;padding:1px 5px;border-radius:4px}
+.txt{white-space:pre-wrap;overflow-wrap:anywhere}
+.em{margin-top:8px;max-width:520px;border-left:4px solid var(--ln);background:var(--sf);border-radius:6px 10px 10px 6px;padding:10px 12px;display:flex;gap:12px}
+.em-m{min-width:0;flex:1}.em-th{width:64px;height:64px;border-radius:8px;object-fit:cover;flex:none}
+.em-a{display:flex;align-items:center;gap:8px;font-size:.85rem;font-weight:700;margin-bottom:6px}.em-a img{width:22px;height:22px;border-radius:50%}
+.em-t{font-weight:700;margin-bottom:4px}.em-d{font-size:.92rem;margin-bottom:8px}
+.em-fs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px 14px}.em-f.full{grid-column:1/-1}
+.em-fn{font-size:.78rem;font-weight:700}.em-fv{font-size:.9rem}
+.em-i{display:block;max-width:100%;max-height:260px;border-radius:8px;margin-top:10px;object-fit:cover}
+.em-ft{font-size:.75rem;color:var(--mu);margin-top:10px}
+.spoiler{background:var(--ink);color:transparent;border-radius:4px;cursor:pointer;padding:0 2px}.spoiler.open{background:var(--cb);color:inherit}
+.ft{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--ln);border-bottom:1px solid var(--ln);margin:10px 0}
+.f{padding:24px 22px 24px 0}.f+.f{padding-left:22px;border-left:1px solid var(--ln)}
+.f .fi{width:40px;height:40px;border-radius:10px;background:var(--as);color:var(--ac);display:grid;place-items:center;margin-bottom:14px}
+.f h3{font:700 1.05rem var(--dp);margin:0 0 6px}.f p{margin:0;color:var(--mu);font-size:.93rem}
+.band{background:var(--dc);color:#fff;border-radius:18px;padding:32px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.band h2{font:800 1.6rem var(--dp);margin:0 0 6px;letter-spacing:-.02em}.band p{margin:0}.band .btn{background:#fff;color:var(--dc)}
+footer{padding:28px 0 40px;color:var(--mu);font-size:.88rem}footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}footer a{color:var(--mu)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:.88rem;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s}.toast.show{opacity:1}
+@media(max-width:820px){.hg{grid-template-columns:1fr}.nav a.l{display:none}.ft{grid-template-columns:1fr}.f,.f+.f{padding:20px 0;border-left:0}.f+.f{border-top:1px solid var(--ln)}.band{padding:24px}}
+@media(max-width:520px){.kv{grid-template-columns:1fr;gap:2px}.kv dd{margin-bottom:8px}.em{flex-direction:column-reverse}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<div class="wrap">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+<symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+<symbol id="i-layout" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></symbol>
+<symbol id="i-fwd" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></symbol>
+<symbol id="i-braces" viewBox="0 0 24 24"><path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5a2 2 0 0 0 2 2h1"/><path d="M16 21h1a2 2 0 0 0 2-2v-5a2 2 0 0 1 2-2 2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/></symbol>
+<symbol id="i-term" viewBox="0 0 24 24"><path d="m4 17 6-6-6-6"/><path d="M12 19h8"/></symbol>
+<symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></symbol>
+<symbol id="i-discord" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></symbol>
+</svg>
 
-  <header class="brand">
-    <div class="logo" aria-hidden="true">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
-        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
-      </svg>
-    </div>
-    <div>
-      <h1>MEKI <span>WEBHOOK</span></h1>
-      <p>Uji dan pantau webhook dalam satu tempat.</p>
-    </div>
-  </header>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="#"><span class="logo"><svg class="ic"><use href="#i-link"/></svg></span>MEKI WEBHOOK</a>
+  <a class="l" href="#coba">Coba kirim</a><a class="l" href="#masuk">Webhook masuk</a><a class="l" href="#fitur">Fitur</a>
+  <span class="sp"></span>
+  <a class="btn bd sm" href="https://discord.gg/vXdqtNfKF" target="_blank" rel="noopener"><svg class="ic"><use href="#i-discord"/></svg>Gabung Discord</a>
+</div></header>
 
-  <div class="url-pill">
-    <span class="ic" aria-hidden="true">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
-        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
-      </svg>
-    </span>
-    <div class="url" id="url"></div>
+<main class="wrap">
+<div class="hero"><div class="hg">
+  <div>
+    <h1>Lihat setiap webhook yang masuk, langsung rapi.</h1>
+    <p class="lead">Tempel satu URL ke layanan apa pun. Data yang masuk tampil terbaca di sini, dan bisa diteruskan ke Discord kamu.</p>
+    <div class="cta">
+      <a class="btn bp" href="#coba"><svg class="ic"><use href="#i-send"/></svg>Coba kirim data</a>
+      <a class="btn bd" href="https://discord.gg/vXdqtNfKF" target="_blank" rel="noopener"><svg class="ic"><use href="#i-discord"/></svg>Gabung grup Discord</a>
+    </div>
   </div>
+  <div class="panel pb">
+    <p class="lab"><svg class="ic"><use href="#i-link"/></svg>URL webhook kamu</p>
+    <div class="row"><pre class="code" id="url"></pre><button class="ib" data-copy="url" aria-label="Salin URL"><svg class="ic"><use href="#i-copy"/></svg></button></div>
+    <p class="lab" style="margin-top:16px"><svg class="ic"><use href="#i-term"/></svg>Contoh kirim dari terminal</p>
+    <div class="row"><pre class="code" id="curl"></pre><button class="ib" data-copy="curl" aria-label="Salin perintah"><svg class="ic"><use href="#i-copy"/></svg></button></div>
+  </div>
+</div></div>
 
-  <section class="card">
-    <div class="card-head">
-      <span class="ic" aria-hidden="true">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="22" y1="2" x2="11" y2="13"/>
-          <polygon points="22 2 15 22 11 13 2 9 22 2"/>
-        </svg>
-      </span>
-      <h2>Kirim data</h2>
+<section id="kunci" hidden><div class="panel pb">
+  <p class="lab"><svg class="ic"><use href="#i-lock"/></svg>Webhook ini dilindungi secret. Masukkan secret untuk mengirim dan melihat data.</p>
+  <div class="row"><input id="secret" type="password" autocomplete="off" placeholder="Masukkan secret"><button class="btn bp" id="buka">Buka</button></div>
+  <p id="ks" class="st" style="margin:10px 0 0" role="status"></p>
+</div></section>
+
+<section id="coba"><div class="panel">
+  <div class="ph"><h2>Coba kirim data</h2></div>
+  <div class="pb">
+    <div class="pre" role="group" aria-label="Contoh data">
+      <button class="chb" data-p="simple">Pesan sederhana</button><button class="chb" data-p="embed">Embed Discord</button><button class="chb" data-p="nested">Data bersarang</button>
     </div>
+    <label for="body">Data JSON</label>
+    <textarea id="body" spellcheck="false"></textarea>
+    <div class="act"><button class="btn bp" id="kirim"><svg class="ic"><use href="#i-send"/></svg>Kirim webhook</button><span id="hasil" class="st" role="status"></span></div>
+  </div>
+</div></section>
 
-    <div class="row">
-      <label for="secret">Secret (isi kalau di webhook.js kamu set SECRET)</label>
-      <input id="secret" placeholder="kosongkan kalau tidak pakai" autocomplete="off">
-    </div>
-    <div class="row">
-      <label for="body">Data JSON</label>
-      <textarea id="body" spellcheck="false">{
-  "pesan": "Halo dari web!",
-  "dari": "tester"
-}</textarea>
-    </div>
-    <div class="actions">
-      <button id="kirim">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="22" y1="2" x2="11" y2="13"/>
-          <polygon points="22 2 15 22 11 13 2 9 22 2"/>
-        </svg>
-        Kirim
-      </button>
-      <span id="hasil"></span>
-    </div>
-  </section>
+<section id="masuk"><div class="panel">
+  <div class="ph"><h2>Webhook masuk</h2><span class="cnt" id="count">0</span><span class="sp"></span>
+    <span class="live" id="live"><span class="dot"></span>Diperbarui tiap 5 detik</span>
+    <button class="btn bg sm" id="refresh"><svg class="ic"><use href="#i-refresh"/></svg>Refresh</button>
+    <button class="btn bg sm" id="hapus"><svg class="ic"><use href="#i-trash"/></svg>Hapus semua</button>
+  </div>
+  <div class="feed" id="feed"></div>
+  <p style="margin:0;padding:0 18px 16px;font-size:.78rem;color:var(--mu)">Data disimpan di memori sementara dan bisa hilang saat server tidur. Untuk simpan permanen, sambungkan ke database.</p>
+</div></section>
 
-  <section class="card">
-    <div class="card-head">
-      <span class="ic" aria-hidden="true">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
-        </svg>
-      </span>
-      <h2>Webhook masuk</h2>
-    </div>
+<section id="fitur"><div class="ft">
+  <div class="f"><div class="fi"><svg class="ic"><use href="#i-inbox"/></svg></div><h3>Terima data apa saja</h3><p>JSON apa pun bisa masuk: pesanan, notifikasi game, atau data dari script kamu.</p></div>
+  <div class="f"><div class="fi"><svg class="ic"><use href="#i-layout"/></svg></div><h3>Tampil terbaca</h3><p>Pesan format Discord tampil seperti aslinya. Data lain dirapikan jadi daftar lengkap dengan gambar dan tautan.</p></div>
+  <div class="f"><div class="fi"><svg class="ic"><use href="#i-fwd"/></svg></div><h3>Teruskan ke Discord</h3><p>Isi DISCORD_URL di webhook.js untuk mengirim setiap data masuk ke channel kamu.</p></div>
+</div></section>
 
-    <div id="logs"><div class="kosong">Belum ada data.</div></div>
+<section><div class="band">
+  <div><h2>Ada pertanyaan atau ide fitur?</h2><p>Gabung grup Discord webhook dan ngobrol langsung.</p></div>
+  <a class="btn" href="https://discord.gg/vXdqtNfKF" target="_blank" rel="noopener"><svg class="ic"><use href="#i-discord"/></svg>Gabung grup Discord</a>
+</div></section>
+</main>
 
-    <div class="actions" style="margin-top:14px">
-      <button class="ghost" id="refresh">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="23 4 23 10 17 10"/>
-          <polyline points="1 20 1 14 7 14"/>
-          <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
-        </svg>
-        Refresh
-      </button>
-    </div>
-
-    <p class="note">Daftar ini disimpan di memori sementara, jadi bisa hilang kalau server tidur. Untuk simpan permanen, sambungkan ke database.</p>
-  </section>
-
-  <p class="footer">MEKI WEBHOOK &middot; dibuat untuk pengujian endpoint</p>
-</div>
+<footer><div class="wrap"><span>MEKI WEBHOOK, dibuat untuk menguji dan memantau endpoint webhook.</span><a href="https://discord.gg/vXdqtNfKF" target="_blank" rel="noopener">Grup Discord</a></div></footer>
+<div class="toast" id="toast" role="status"></div>
 
 <script>
-  const API = "/api/webhook";
-  document.getElementById("url").textContent = location.origin + API;
+const API="/api/webhook",NS="http://www.w3.org/2000/svg",$=i=>document.getElementById(i);
+const h=(t,p={},...k)=>{const e=document.createElement(t);for(const[a,v]of Object.entries(p)){if(v==null||v===false)continue;if(a==="class")e.className=v;else if(a.startsWith("on"))e.addEventListener(a.slice(2),v);else e.setAttribute(a,v)}for(const c of k.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)))}return e};
+const ic=n=>{const s=document.createElementNS(NS,"svg");s.setAttribute("class","ic");s.setAttribute("aria-hidden","true");const u=document.createElementNS(NS,"use");u.setAttribute("href","#i-"+n);s.append(u);return s};
+const safe=u=>{try{const x=new URL(u);return/^https?:$/.test(x.protocol)?x.href:null}catch{return null}};
+const isImg=u=>/\.(png|jpe?g|gif|webp|svg|avif)(\?|#|$)/i.test(u)||/(rbxcdn|discordapp)\./i.test(u);
+const img=(s,c)=>h("img",{src:s,class:c,alt:"",loading:"lazy",referrerpolicy:"no-referrer",onerror:e=>e.target.remove()});
+const human=k=>{k=k.replace(/([a-z])([A-Z])/g,"$1 $2").replace(/[_-]+/g," ");return k.charAt(0).toUpperCase()+k.slice(1)};
+const ago=i=>{const s=(Date.now()-new Date(i))/1e3;return s<10?"baru saja":s<60?Math.floor(s)+" detik lalu":s<3600?Math.floor(s/60)+" menit lalu":s<86400?Math.floor(s/3600)+" jam lalu":new Date(i).toLocaleDateString("id-ID")};
+const fmt=i=>new Date(i).toLocaleString("id-ID");
+let tt;const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),2600)};
 
-  const $ = (id) => document.getElementById(id);
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+// Format Discord: **tebal**, ||spoiler||, `kode`, __garis bawah__, *miring*
+function md(x){const f=document.createDocumentFragment(),s=String(x),re=/\*\*([^*]+)\*\*|\|\|([^|]+)\|\||`([^`]+)`|__([^_]+)__|\*([^*]+)\*/g;let l=0,m;
+while((m=re.exec(s))){if(m.index>l)f.append(s.slice(l,m.index));
+if(m[1]!=null)f.append(h("strong",{},md(m[1])));
+else if(m[2]!=null){const sp=h("span",{class:"spoiler",tabindex:"0",title:"Klik untuk membuka"},md(m[2]));const o=()=>sp.classList.add("open");sp.addEventListener("click",o);sp.addEventListener("keydown",e=>{if(e.key==="Enter")o()});f.append(sp)}
+else if(m[3]!=null)f.append(h("code",{class:"ico"},m[3]));
+else if(m[4]!=null)f.append(h("u",{},md(m[4])));
+else f.append(h("em",{},md(m[5])));l=re.lastIndex}
+if(l<s.length)f.append(s.slice(l));return f}
 
-  const ICON_CLOCK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
+function embed(e){const c=typeof e.color==="number"?"#"+((e.color>>>0)&0xFFFFFF).toString(16).padStart(6,"0"):null;
+const au=e.author&&e.author.name?h("div",{class:"em-a"},safe(e.author.icon_url)&&img(safe(e.author.icon_url)),e.author.name):null;
+const ti=e.title?h("div",{class:"em-t txt"},safe(e.url)?h("a",{class:"lnk",href:safe(e.url),target:"_blank",rel:"noopener noreferrer"},e.title):md(e.title)):null;
+const ds=e.description?h("div",{class:"em-d txt"},md(e.description)):null;
+const fs=Array.isArray(e.fields)&&e.fields.length?h("div",{class:"em-fs"},e.fields.map(f=>h("div",{class:"em-f"+(f.inline?"":" full")},h("div",{class:"em-fn"},md(f.name??"")),h("div",{class:"em-fv txt"},md(f.value??""))))):null;
+const im=e.image&&safe(e.image.url)?img(safe(e.image.url),"em-i"):null;
+const ft=e.footer||e.timestamp?h("div",{class:"em-ft"},[e.footer&&e.footer.text,e.timestamp&&!isNaN(new Date(e.timestamp))&&fmt(e.timestamp)].filter(Boolean).join("  |  ")):null;
+const th=e.thumbnail&&safe(e.thumbnail.url)?img(safe(e.thumbnail.url),"em-th"):null;
+const el=h("div",{class:"em"},h("div",{class:"em-m"},au,ti,ds,fs,im,ft),th);if(c)el.style.borderLeftColor=c;return el}
 
-  async function muatLog() {
-    try {
-      const r = await fetch(API);
-      const logs = await r.json();
-      $("logs").innerHTML = logs.length
-        ? logs.map((l) => `<div class="log"><div class="meta">${ICON_CLOCK}<time>${new Date(l.waktu).toLocaleString("id-ID")}</time></div><pre>${esc(JSON.stringify(l.data, null, 2))}</pre></div>`).join("")
-        : '<div class="kosong">Belum ada data.</div>';
-    } catch (e) {
-      $("logs").innerHTML = '<div class="kosong">Gagal memuat.</div>';
-    }
-  }
+function discord(d){const n=String(d.username||"Webhook"),a=safe(d.avatar_url);
+const fb=()=>h("div",{class:"av"},n.charAt(0).toUpperCase());let av=fb();if(a){av=img(a,"av");av.addEventListener("error",()=>{})}
+return h("div",{class:"dm"},av,h("div",{class:"db"},h("div",{class:"dn"},n,h("span",{class:"bot"},"Bot")),d.content?h("div",{class:"txt"},md(d.content)):null,(Array.isArray(d.embeds)?d.embeds:[]).map(embed)))}
 
-  $("kirim").onclick = async () => {
-    const hasil = $("hasil");
-    let data;
-    try { data = JSON.parse($("body").value); }
-    catch { hasil.className = "err"; hasil.textContent = "JSON tidak valid"; return; }
+function str(s){if(s==="")return h("span",{class:"nil"},"kosong");const u=/^https?:\/\//i.test(s)&&safe(s);
+if(u)return h("span",{},isImg(u)?h("a",{href:u,target:"_blank",rel:"noopener noreferrer"},img(u,"thumb")):null,h("a",{class:"lnk",href:u,target:"_blank",rel:"noopener noreferrer"},u));
+if(/^\d{4}-\d{2}-\d{2}T/.test(s)&&!isNaN(new Date(s)))return h("span",{title:s},fmt(s));
+return h("span",{},md(s))}
 
-    const headers = { "Content-Type": "application/json" };
-    if ($("secret").value) headers["x-webhook-secret"] = $("secret").value;
+function gen(v,d=0){if(v===null)return h("span",{class:"nil"},"tidak ada");
+if(typeof v==="string")return str(v);if(typeof v==="number")return h("span",{class:"num"},String(v));
+if(typeof v==="boolean")return h("span",{class:"bool "+(v?"t":"f")},v?"ya":"tidak");
+if(Array.isArray(v)){if(!v.length)return h("span",{class:"nil"},"daftar kosong");
+if(v.every(x=>x===null||typeof x!=="object"))return h("div",{class:"chips"},v.map(x=>h("span",{class:"chip"},gen(x,d+1))));
+return h("div",{},v.map((x,i)=>h("div",{class:"item"},h("div",{class:"idx"},"Item "+(i+1)),gen(x,d+1))))}
+const k=Object.keys(v);if(!k.length)return h("span",{class:"nil"},"objek kosong");
+if(d>6)return h("code",{class:"ico"},JSON.stringify(v).slice(0,200));
+return h("dl",{class:"kv"+(d?" nest":"")},k.map(x=>[h("dt",{},human(x)),h("dd",{},gen(v[x],d+1))]))}
 
-    $("kirim").disabled = true;
-    try {
-      const r = await fetch(API, { method: "POST", headers, body: JSON.stringify(data) });
-      const j = await r.json();
-      hasil.className = r.ok ? "ok" : "err";
-      hasil.textContent = r.ok ? "Terkirim" : (j.error || "Gagal");
-      muatLog();
-    } catch {
-      hasil.className = "err"; hasil.textContent = "Gagal terhubung";
-    }
-    $("kirim").disabled = false;
-  };
+const isD=d=>d&&typeof d==="object"&&!Array.isArray(d)&&(Array.isArray(d.embeds)||typeof d.content==="string");
+const size=b=>b<1024?b+" B":(b/1024).toFixed(1)+" KB";
 
-  $("refresh").onclick = muatLog;
-  muatLog();
-  setInterval(muatLog, 5000);
+async function copyText(t,b){try{await navigator.clipboard.writeText(t)}catch{const a=h("textarea",{style:"position:fixed;opacity:0"});a.value=t;document.body.append(a);a.select();try{document.execCommand("copy")}catch{}a.remove()}
+if(b){const u=b.querySelector("use"),o=u.getAttribute("href");u.setAttribute("href","#i-check");b.classList.add("done");setTimeout(()=>{u.setAttribute("href",o);b.classList.remove("done")},1400)}}
+
+function entry(l){const raw=JSON.stringify(l.data,null,2),d=isD(l.data);
+const n=l.data&&typeof l.data==="object"&&!Array.isArray(l.data)?Object.keys(l.data).length+" kunci":Array.isArray(l.data)?l.data.length+" item":"teks";
+const pre=h("pre",{class:"raw",hidden:""},raw);
+const tg=h("button",{class:"ib","aria-label":"Lihat JSON mentah","aria-expanded":"false",onclick:()=>{const o=pre.hidden;pre.hidden=!o;tg.setAttribute("aria-expanded",String(o))}},ic("braces"));
+const cp=h("button",{class:"ib","aria-label":"Salin JSON",onclick:()=>copyText(raw,cp)},ic("copy"));
+return h("article",{class:"entry"},h("div",{class:"eh"},h("span",{class:"tag"+(d?" d":"")},ic(d?"discord":"braces"),d?"Pesan Discord":"Data JSON"),h("time",{class:"t",title:fmt(l.waktu)},ago(l.waktu)),h("span",{},n+", "+size(new Blob([raw]).size)),h("div",{class:"g"},tg,cp)),h("div",{class:"eb"},d?discord(l.data):gen(l.data)),pre)}
+
+const seen=new Map();let first=true;const keyOf=l=>l.waktu+":"+JSON.stringify(l.data).length;
+function emptyEl(){return h("div",{class:"empty"},ic("inbox"),h("b",{},"Belum ada webhook masuk"),"Kirim data lewat form di atas, atau tempel URL webhook ke layanan lain.")}
+function render(logs){const f=$("feed");$("count").textContent=logs.length;
+if(!logs.length){seen.clear();f.replaceChildren(emptyEl());return}
+const ks=new Set(logs.map(keyOf));for(const[k,e]of seen)if(!ks.has(k)){e.remove();seen.delete(k)}
+f.querySelector(".empty")?.remove();let prev=null;
+for(const l of logs){const k=keyOf(l);let e=seen.get(k);if(!e){e=entry(l);if(!first)e.classList.add("baru");seen.set(k,e)}
+const want=prev?prev.nextSibling:f.firstChild;if(e!==want)f.insertBefore(e,want);prev=e;e.querySelector(".t").textContent=ago(l.waktu)}
+first=false}
+const gs=()=>{try{return sessionStorage.getItem("ms")||""}catch{return ""}};
+const ss=v=>{try{v?sessionStorage.setItem("ms",v):sessionStorage.removeItem("ms")}catch{}};
+let need=false;
+const ks=(m,ok)=>{const s=$("ks");s.className="st "+(ok?"ok":"er");s.replaceChildren(m?ic(ok?"ok":"warn"):"",m||"")};
+function showNeed(){need=true;$("kunci").hidden=false}
+function lockedFeed(){seen.clear();$("count").textContent="0";$("feed").replaceChildren(h("div",{class:"empty"},ic("lock"),h("b",{},"Daftar terkunci"),"Masukkan secret di bagian atas untuk melihat data."))}
+async function load(){try{const x=gs(),r=await fetch(API,{cache:"no-store",headers:x?{"x-webhook-secret":x}:{}});
+if(r.status===401){showNeed();ks(x?"Secret salah":"",false);lockedFeed();$("live").classList.add("off");$("live").lastChild.textContent="Terkunci";return}
+if(!r.ok)throw 0;render(await r.json());if(need&&gs())ks("Secret diterima",true);$("live").classList.remove("off");$("live").lastChild.textContent="Diperbarui tiap 5 detik"}catch{$("live").classList.add("off");$("live").lastChild.textContent="Gagal memuat data"}}
+async function init(){try{const r=await fetch(API+"?info=1");const j=await r.json();if(j&&j.secret===true)showNeed()}catch{}
+$("secret").value=gs();$("buka").onclick=()=>{ss($("secret").value.trim());load()};$("secret").addEventListener("keydown",e=>{if(e.key==="Enter")$("buka").click()});load()}
+
+const P={simple:()=>({pesan:"Halo dari web!",dari:"tester"}),
+embed:()=>({username:"Lynx",content:"Hewan **Void** berhasil dicuri!",embeds:[{author:{name:"Lynx Webhook"},description:"**||reyy||** mencuri **Voidhorn** dengan income **$1.6T/s**",color:15127295,fields:[{name:"Animal",value:"Voidhorn",inline:true},{name:"Rarity",value:"Void",inline:true},{name:"Income",value:"$1.6T/s",inline:true},{name:"Weight",value:"163042.9 Kg",inline:false}],footer:{text:"Lynx Webhook"},timestamp:new Date().toISOString()}]}),
+nested:()=>({event:"order.paid",order:{id:"INV-2041",total:150000,paid:true,items:[{nama:"Kaos",qty:2},{nama:"Topi",qty:1}]},customer:{nama:"Rey",email:"rey@example.com",tags:["vip","baru"]},waktu:new Date().toISOString()})};
+const setP=k=>{$("body").value=JSON.stringify(P[k](),null,2)};
+document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>setP(b.dataset.p));
+const hdr=()=>{const x={"Content-Type":"application/json"},s=gs();if(s)x["x-webhook-secret"]=s;return x};
+const stat=(m,ok)=>{const s=$("hasil");s.className="st "+(ok?"ok":"er");s.replaceChildren(ic(ok?"ok":"warn"),m)};
+$("kirim").onclick=async()=>{let d;try{d=JSON.parse($("body").value)}catch{return stat("JSON tidak valid, cek tanda kurung dan koma",false)}
+$("kirim").disabled=true;try{const r=await fetch(API,{method:"POST",headers:hdr(),body:JSON.stringify(d)}),j=await r.json().catch(()=>({}));
+if(r.ok){stat("Terkirim, lihat di Webhook masuk",true);load()}else{if(r.status===401)showNeed();stat(j.error||"Gagal mengirim",false)}}catch{stat("Tidak bisa terhubung ke server",false)}$("kirim").disabled=false};
+$("refresh").onclick=()=>load();
+$("hapus").onclick=async()=>{try{const r=await fetch(API,{method:"DELETE",headers:hdr()});
+if(r.ok){toast("Semua data dihapus");load()}else if(r.status===401){showNeed();toast("Secret salah atau belum diisi")};else toast("Update webhook.js terbaru agar tombol ini aktif")}catch{toast("Tidak bisa terhubung ke server")}};
+
+const url=location.origin+API;$("url").textContent=url;
+$("curl").textContent='curl -X POST '+url+' \\\n  -H "Content-Type: application/json" \\\n  -d \'{"pesan":"halo"}\'';
+document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>copyText($(b.dataset.copy).textContent,b));
+setP("simple");render([]);init();setInterval(()=>{if(!document.hidden)load()},5000);
 </script>
 </body>
 </html>
