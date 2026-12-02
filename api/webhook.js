@@ -1,4 +1,4 @@
-const SECRET = "mekinjir123456789";       // kosongkan = tanpa secret. Isi kalau mau, mis. "rahasia123"
+const SECRET = "";       // kosongkan = tanpa secret. Isi kalau mau, mis. "rahasia123"
 const DISCORD_URL = "https://discord.com/api/webhooks/1573998784634159275/LUIHh6PizfxjbCyyx4ZHYQPMCCEJb7IBtHaDbbYk1MWz5jvCZ1Otma5spzb1RkzNx_7S";  // opsional: isi URL webhook Discord untuk diteruskan
 // =========================================================
 
