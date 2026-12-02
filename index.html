@@ -87,6 +87,7 @@ textarea{font:.85rem/1.5 var(--mono);min-height:170px;resize:vertical}
 .band h2{font:800 1.6rem var(--dp);margin:0 0 6px;letter-spacing:-.02em}.band p{margin:0}.band .btn{background:#fff;color:var(--dc)}
 footer{padding:28px 0 40px;color:var(--mu);font-size:.88rem}footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}footer a{color:var(--mu)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:.88rem;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s}.toast.show{opacity:1}
+.mention{background:color-mix(in srgb,var(--dc) 25%,transparent);color:var(--dc);border-radius:4px;padding:0 3px;font-weight:600}.chips2{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 @media(max-width:820px){.hg{grid-template-columns:1fr}.nav a.l{display:none}.ft{grid-template-columns:1fr}.f,.f+.f{padding:20px 0;border-left:0}.f+.f{border-top:1px solid var(--ln)}.band{padding:24px}}
 @media(max-width:520px){.kv{grid-template-columns:1fr;gap:2px}.kv dd{margin-bottom:8px}.em{flex-direction:column-reverse}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
@@ -133,6 +134,7 @@ footer{padding:28px 0 40px;color:var(--mu);font-size:.88rem}footer .wrap{display
     <div class="row"><pre class="code" id="url"></pre><button class="ib" data-copy="url" aria-label="Salin URL"><svg class="ic"><use href="#i-copy"/></svg></button></div>
     <p class="lab" style="margin-top:16px"><svg class="ic"><use href="#i-term"/></svg>Contoh kirim dari terminal</p>
     <div class="row"><pre class="code" id="curl"></pre><button class="ib" data-copy="curl" aria-label="Salin perintah"><svg class="ic"><use href="#i-copy"/></svg></button></div>
+    <div class="chips2" id="stat"></div>
   </div>
 </div></div>
 
@@ -192,13 +194,14 @@ const fmt=i=>new Date(i).toLocaleString("id-ID");
 let tt;const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),2600)};
 
 // Format Discord: **tebal**, ||spoiler||, `kode`, __garis bawah__, *miring*
-function md(x){const f=document.createDocumentFragment(),s=String(x),re=/\*\*([^*]+)\*\*|\|\|([^|]+)\|\||`([^`]+)`|__([^_]+)__|\*([^*]+)\*/g;let l=0,m;
+function md(x){const f=document.createDocumentFragment(),s=String(x),re=/\*\*([^*]+)\*\*|\|\|([^|]+)\|\||`([^`]+)`|__([^_]+)__|\*([^*]+)\*|(<[@#][!&]?\d+>)/g;let l=0,m;
 while((m=re.exec(s))){if(m.index>l)f.append(s.slice(l,m.index));
 if(m[1]!=null)f.append(h("strong",{},md(m[1])));
 else if(m[2]!=null){const sp=h("span",{class:"spoiler",tabindex:"0",title:"Klik untuk membuka"},md(m[2]));const o=()=>sp.classList.add("open");sp.addEventListener("click",o);sp.addEventListener("keydown",e=>{if(e.key==="Enter")o()});f.append(sp)}
 else if(m[3]!=null)f.append(h("code",{class:"ico"},m[3]));
 else if(m[4]!=null)f.append(h("u",{},md(m[4])));
-else f.append(h("em",{},md(m[5])));l=re.lastIndex}
+else if(m[5]!=null)f.append(h("em",{},md(m[5])));
+else f.append(h("span",{class:"mention"},m[6].startsWith("<#")?"#channel":m[6].startsWith("<@&")?"@role":"@pengguna"));l=re.lastIndex}
 if(l<s.length)f.append(s.slice(l));return f}
 
 function embed(e){const c=typeof e.color==="number"?"#"+((e.color>>>0)&0xFFFFFF).toString(16).padStart(6,"0"):null;
@@ -256,12 +259,12 @@ const gs=()=>{try{return sessionStorage.getItem("ms")||""}catch{return ""}};
 const ss=v=>{try{v?sessionStorage.setItem("ms",v):sessionStorage.removeItem("ms")}catch{}};
 let need=false;
 const ks=(m,ok)=>{const s=$("ks");s.className="st "+(ok?"ok":"er");s.replaceChildren(m?ic(ok?"ok":"warn"):"",m||"")};
-function showNeed(){need=true;$("kunci").hidden=false}
+function showNeed(){need=true;$("kunci").hidden=false;setCurl()}
 function lockedFeed(){seen.clear();$("count").textContent="0";$("feed").replaceChildren(h("div",{class:"empty"},ic("lock"),h("b",{},"Daftar terkunci"),"Masukkan secret di bagian atas untuk melihat data."))}
 async function load(){try{const x=gs(),r=await fetch(API,{cache:"no-store",headers:x?{"x-webhook-secret":x}:{}});
 if(r.status===401){showNeed();ks(x?"Secret salah":"",false);lockedFeed();$("live").classList.add("off");$("live").lastChild.textContent="Terkunci";return}
 if(!r.ok)throw 0;render(await r.json());if(need&&gs())ks("Secret diterima",true);$("live").classList.remove("off");$("live").lastChild.textContent="Diperbarui tiap 5 detik"}catch{$("live").classList.add("off");$("live").lastChild.textContent="Gagal memuat data"}}
-async function init(){try{const r=await fetch(API+"?info=1");const j=await r.json();if(j&&j.secret===true)showNeed()}catch{}
+async function init(){try{const r=await fetch(API+"?info=1");const j=await r.json();if(j&&j.secret===true)showNeed();chipStat(j)}catch{}
 $("secret").value=gs();$("buka").onclick=()=>{ss($("secret").value.trim());load()};$("secret").addEventListener("keydown",e=>{if(e.key==="Enter")$("buka").click()});load()}
 
 const P={simple:()=>({pesan:"Halo dari web!",dari:"tester"}),
@@ -279,7 +282,11 @@ $("hapus").onclick=async()=>{try{const r=await fetch(API,{method:"DELETE",header
 if(r.ok){toast("Semua data dihapus");load()}else if(r.status===401){showNeed();toast("Secret salah atau belum diisi")};else toast("Update webhook.js terbaru agar tombol ini aktif")}catch{toast("Tidak bisa terhubung ke server")}};
 
 const url=location.origin+API;$("url").textContent=url;
-$("curl").textContent='curl -X POST '+url+' \\\n  -H "Content-Type: application/json" \\\n  -d \'{"pesan":"halo"}\'';
+function setCurl(){$("curl").textContent='curl -X POST '+url+' \\\n  -H "Content-Type: application/json" \\\n'+(need?'  -H "x-webhook-secret: SECRET_KAMU" \\\n':'')+'  -d \'{"pesan":"halo"}\''}
+function chipStat(j){if(!j||typeof j.secret!=="boolean")return;const s=$("stat");
+s.append(h("span",{class:"tag"},ic(j.secret?"lock":"ok"),j.secret?"Pakai secret":"Tanpa secret"));
+if(typeof j.discord==="boolean")s.append(h("span",{class:"tag"+(j.discord?" d":"")},ic("discord"),j.discord?"Diteruskan ke Discord":"Belum diteruskan ke Discord"))}
+setCurl();
 document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>copyText($(b.dataset.copy).textContent,b));
 setP("simple");render([]);init();setInterval(()=>{if(!document.hidden)load()},5000);
 </script>
