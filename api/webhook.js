@@ -38,6 +38,14 @@ async function kirimKeDiscord(data) {
 export default async function handler(req, res) {
   // GET -> tampilkan daftar webhook yang masuk (dipakai halaman web)
   if (req.method === "GET") {
+    // ?info -> beri tahu halaman web apakah webhook ini pakai secret
+    if (req.query && req.query.info !== undefined) {
+      return res.status(200).json({ secret: Boolean(SECRET) });
+    }
+    // Kalau pakai secret, daftar data juga dikunci
+    if (SECRET && req.headers["x-webhook-secret"] !== SECRET) {
+      return res.status(401).json({ error: "Secret salah" });
+    }
     return res.status(200).json(logs);
   }
 
